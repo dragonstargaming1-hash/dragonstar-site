@@ -1,0 +1,7 @@
+{
+  "name": "dragonstar-shared-sales",
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^6.5.0"
+  }
+}

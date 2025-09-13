@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DragonStar — Shared Sales</title>
+  <meta name="theme-color" content="#00ffe6">
+  <style>
+    :root{ --bg:#04070f; --panel:rgba(0,0,0,.45); --text:#e6f0ff; --muted:#9cb3c9; --accent:#00ffe6; }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(1200px 600px at 50% -10%, #0b1730 0%, #04070f 60%, #020409 100%); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Helvetica,Arial,sans-serif; line-height:1.6}
+    a{color:var(--accent);text-decoration:none}
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 0}
+    h1{margin:0;font-size:clamp(28px,3.2vw,40px);text-shadow:0 0 18px rgba(0,255,230,.35)}
+    nav{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}
+    nav a{padding:8px 12px;border:1px solid rgba(0,255,230,.25);border-radius:10px;background:rgba(0,0,0,.3)}
+    .hero{margin-top:12px;padding:24px;border:1px solid rgba(255,255,255,.06);background:linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.35));border-radius:18px;backdrop-filter: blur(4px)}
+    h2{font-size:clamp(22px,2.6vw,32px);margin:0 0 10px;text-shadow:0 0 18px rgba(0,255,230,.25)}
+    .btn{display:inline-block;padding:10px 14px;border-radius:12px;border:1px solid rgba(0,255,230,.4);background:linear-gradient(180deg, rgba(0,255,230,.18), rgba(0,255,230,.06));box-shadow:0 0 20px rgba(0,255,230,.25);font-weight:600;color:var(--text)}
+    .card{background:var(--panel);border:1px solid rgba(255,255,255,.07);padding:18px;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.35);margin:12px 0}
+    .gallery{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+    .cap{color:#bfefff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);padding:6px 10px;border-radius:999px;display:inline-block}
+    input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);color:var(--text)}
+    footer{margin:40px 0 20px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>DragonStar Enterprises</h1>
+      <nav>
+        <a href="#sales" id="nav-sales">Sales</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h2>Profit Among the Stars, Power Among the Shadows</h2>
+      <p>Welcome aboard. The Sales board below is shared across everyone on this site. Post items and browse listings in real time.</p>
+    </section>
+
+    <section id="sales" class="hero">
+      <h2>Sales</h2>
+      <p>List in-game items you want to sell. Buyers can view your price and click your RSI handle to message you on Spectrum.</p>
+      <div class="card">
+        <form id="sale-form" autocomplete="off">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+            <input required name="item" placeholder="Item name">
+            <select name="category" aria-label="Category">
+              <option value="Armor">Armor</option>
+              <option value="Weapons">Weapons</option>
+              <option value="Ships">Ships</option>
+              <option value="Components">Components</option>
+              <option value="Cargo">Cargo</option>
+              <option value="Other" selected>Other</option>
+            </select>
+            <input name="qty" type="number" min="1" step="1" placeholder="Qty">
+            <div style="display:flex;gap:8px">
+              <input name="price" type="number" min="0" step="1" placeholder="Price">
+              <select name="currency" aria-label="Currency">
+                <option value="aUEC">aUEC</option>
+                <option value="UEC">UEC</option>
+                <option value="REC">REC</option>
+              </select>
+            </div>
+            <input name="location" placeholder="Location (e.g., ArcCorp)">
+            <select name="delivery" aria-label="Delivery">
+              <option value="Meet">Meet</option>
+              <option value="Pickup">Pickup</option>
+              <option value="Courier">Courier</option>
+            </select>
+            <input required name="handle" placeholder="Your RSI handle">
+          </div>
+          <textarea name="notes" rows="3" placeholder="Notes (condition, bundle, timing, etc.)" style="width:100%;margin-top:10px"></textarea>
+          <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" type="submit">Add Listing</button>
+            <button class="btn" type="button" id="export-json">Export JSON</button>
+            <label class="btn" style="cursor:pointer">
+              Import JSON
+              <input type="file" id="import-json" accept="application/json" hidden>
+            </label>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input id="search" placeholder="Search listings..." style="flex:1;min-width:220px">
+          <select id="filter-category">
+            <option value="">All Categories</option>
+            <option>Armor</option><option>Weapons</option><option>Ships</option>
+            <option>Components</option><option>Cargo</option><option>Other</option>
+          </select>
+          <select id="sort">
+            <option value="newest">Newest</option>
+            <option value="priceAsc">Price ↑</option>
+            <option value="priceDesc">Price ↓</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="gallery" id="sales-list"></div>
+    </section>
+
+    <footer>
+      <div>© <span id="y"></span> DragonStar Enterprises</div>
+      <div>Need help? Ask your Quartermaster.</div>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+  </script>
+
+  <!-- Shared Sales client (uses Netlify Functions) -->
+  <script>
+  (function(){
+    const API = '/api/listings';
+    const MOD = '/api/mod';
+
+    const $ = (sel, root=document)=> root.querySelector(sel);
+    const form = $('#sale-form');
+    const list = $('#sales-list');
+    const search = $('#search');
+    const fcat = $('#filter-category');
+    const sortSel = $('#sort');
+    const exportBtn = $('#export-json');
+    const importInput = $('#import-json');
+
+    let cache = [];
+
+    async function fetchAll(){
+      try{
+        const res = await fetch(API);
+        if(!res.ok) throw new Error('HTTP '+res.status);
+        cache = await res.json();
+        render();
+      }catch(e){
+        list.innerHTML = '<p style="opacity:.8">Sales server not reachable yet. Finish Netlify setup and redeploy.</p>';
+      }
+    }
+    async function createListing(data){
+      const res = await fetch(API, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+      if(!res.ok){ alert('Failed to create listing'); return; }
+      const created = await res.json();
+      cache.unshift(created);
+      render();
+    }
+    async function removeListing(id){
+      const t = window.DSTAR_ADMIN_TOKEN || '';
+      const res = await fetch(MOD + '?id=' + encodeURIComponent(id), { method:'DELETE', headers:{'Authorization':'Bearer '+t} });
+      if(res.ok){
+        cache = cache.filter(x=> x.id !== id);
+        render();
+      }else{
+        alert('Remove failed (admin only). Set window.DSTAR_ADMIN_TOKEN in console to your admin token.');
+      }
+    }
+
+    function citizenUrl(h){ h=(h||'').trim(); return h? 'https://robertsspaceindustries.com/citizens/'+encodeURIComponent(h) : '#'; }
+    function esc(s){ return (s||'').replace(/[&<>"']/g, m=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    function card(l){
+      const price = (l.price? Number(l.price).toLocaleString() : '—') + (l.currency? ' ' + l.currency : '');
+      const qty = l.qty? '×'+l.qty : '';
+      const note = l.notes? `<div class="cap" style="position:static;background:none;color:#bfeeee;margin-top:6px">${esc(l.notes)}</div>` : '';
+      return `<figure class="card">
+        <div style="padding:12px">
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+            <h3 style="margin:0">${esc(l.item)} ${qty}</h3>
+            <div style="color:#bfefff;font-weight:800">${price}</div>
+          </div>
+          <div style="margin-top:6px;color:#9adada">${esc(l.category || '')}${l.location? ' • '+esc(l.location): ''} • ${esc(l.delivery || '')}</div>
+          ${note}
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn" href="${citizenUrl(l.handle)}" target="_blank" rel="noopener">View RSI Profile</a>
+            <button class="btn copy" data-handle="${esc(l.handle)}">Copy Handle</button>
+            <button class="btn del" data-id="${l.id}">Remove</button>
+          </div>
+        </div>
+      </figure>`;
+    }
+
+    function render(){
+      const q=(search.value||'').toLowerCase();
+      const cat=fcat.value;
+      const mode=sortSel.value;
+      let items = cache.slice().filter(l=>{
+        const blob=(l.item+' '+(l.category||'')+' '+(l.location||'')+' '+(l.notes||'')+' '+(l.handle||'')).toLowerCase();
+        const passQ=!q||blob.includes(q);
+        const passC=!cat||l.category===cat;
+        return passQ && passC;
+      });
+      items.sort((a,b)=>{
+        if(mode==='priceAsc') return (a.price||0)-(b.price||0);
+        if(mode==='priceDesc') return (b.price||0)-(a.price||0);
+        return (b.ts||0)-(a.ts||0);
+      });
+      list.innerHTML = items.map(card).join('') || '<p style="opacity:.8">No listings yet.</p>';
+    }
+
+    form?.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries());
+      const item=(data.item||'').trim(), handle=(data.handle||'').trim();
+      if(!item || !handle){ alert('Item and RSI handle are required.'); return; }
+      createListing({
+        item, category: data.category||'Other',
+        qty: data.qty? Number(data.qty): null,
+        price: data.price? Number(data.price): null,
+        currency: data.currency||'aUEC',
+        location: data.location||'',
+        delivery: data.delivery||'Meet',
+        handle, notes: data.notes||''
+      });
+      form.reset();
+    });
+
+    list.addEventListener('click', (e)=>{
+      const c=e.target.closest('.copy'); if(c){ const h=c.getAttribute('data-handle')||''; navigator.clipboard?.writeText(h); c.textContent='Handle Copied'; setTimeout(()=> c.textContent='Copy Handle', 1200); }
+      const d=e.target.closest('.del'); if(d){ removeListing(d.getAttribute('data-id')); }
+    });
+
+    ['input','change'].forEach(ev=>{
+      search.addEventListener(ev, render);
+      fcat.addEventListener(ev, render);
+      sortSel.addEventListener(ev, render);
+    });
+
+    fetchAll();
+  })();
+  </script>
+</body>
+</html>
